@@ -1,0 +1,129 @@
+package drupalpsr4.ide
+
+import com.intellij.openapi.application.WriteAction
+import com.intellij.openapi.roots.ModuleRootModificationUtil
+import com.intellij.openapi.vfs.LocalFileSystem
+import com.intellij.openapi.vfs.VfsUtilCore
+import com.intellij.testFramework.HeavyPlatformTestCase
+import com.intellij.testFramework.PsiTestUtil
+import drupalpsr4.core.Change
+import drupalpsr4.core.DesiredRoot
+import drupalpsr4.core.FileSystemAccess
+import drupalpsr4.core.IgnoreProbe
+import drupalpsr4.core.Planner
+import drupalpsr4.core.ProviderContext
+import drupalpsr4.core.RootKind
+import drupalpsr4.core.RootSpec
+import drupalpsr4.core.RulesSettings
+import drupalpsr4.core.normalizePath
+import java.io.File
+
+class IdeIntegrationTest : HeavyPlatformTestCase() {
+    private lateinit var dir: File
+    private lateinit var base: String
+
+    override fun setUp() {
+        super.setUp()
+        Psr4Settings.getInstance(project).state.autoApply = false
+        dir = createTempDirectory()
+        base = normalizePath(dir.path)
+        write("composer.json", """{"autoload":{"psr-4":{"App\\":"app/"}}}""")
+        write(".gitignore", "vendor/\n")
+        write("app/App.php", "<?php")
+        write("web/modules/custom/foo/foo.info.yml", "name: Foo\ntype: module\n")
+        write("web/modules/custom/foo/src/Foo.php", "<?php")
+        write("web/modules/custom/foo/tests/src/Unit/FooTest.php", "<?php")
+        write("vendor/acme/lib/src/A.php", "<?php")
+        val vdir = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(dir)!!
+        PsiTestUtil.addContentRoot(module, vdir)
+    }
+
+    private fun write(rel: String, text: String) {
+        File(dir, rel).apply { parentFile.mkdirs() }.writeText(text)
+    }
+
+    private fun git(vararg args: String) {
+        val p = ProcessBuilder(listOf("git", "-c", "user.name=t", "-c", "user.email=t@t", *args))
+            .directory(dir).redirectErrorStream(true).start()
+        val out = p.inputStream.bufferedReader().readText()
+        assertEquals(out, 0, p.waitFor())
+    }
+
+    fun testApplyReadAndPrefixFormat() {
+        val src = RootSpec("$base/app", "App\\", RootKind.SOURCE)
+        val tst = RootSpec("$base/app", "App\\", RootKind.TEST)
+        WriteAction.runAndWait<Throwable> {
+            assertEmpty(ProjectRoots.apply(project, listOf(Change.Add(DesiredRoot(src, "t", "t")))))
+        }
+        assertEquals(listOf(src), ProjectRoots.read(project).map { it.spec })
+        val folder = com.intellij.openapi.roots.ModuleRootManager.getInstance(module).contentEntries
+            .flatMap { it.sourceFolders.toList() }.single()
+        assertEquals("App\\", folder.packagePrefix)
+
+        val actual = ProjectRoots.read(project).single()
+        WriteAction.runAndWait<Throwable> {
+            assertEmpty(ProjectRoots.apply(project, listOf(Change.Update(actual, DesiredRoot(tst, "t", "t")))))
+        }
+        assertEquals(listOf(tst), ProjectRoots.read(project).map { it.spec })
+
+        WriteAction.runAndWait<Throwable> {
+            assertEmpty(ProjectRoots.apply(project, listOf(Change.Remove(ProjectRoots.read(project).single(), "t"))))
+        }
+        assertEmpty(ProjectRoots.read(project))
+    }
+
+    fun testGitTrackedFilesAndFullPlan() {
+        git("init", "-q")
+        git("add", "composer.json", ".gitignore", "app")
+        git("commit", "-q", "-m", "init")
+        // web/ stays untracked but not ignored: it must still count.
+        // Empty directories: a new module's src/, a hand-made root, and an ignored one.
+        write("web/modules/custom/bar/bar.info.yml", "name: Bar\ntype: module\n")
+        File(dir, "web/modules/custom/bar/src").mkdirs()
+        File(dir, "manual/empty").mkdirs()
+        File(dir, "vendor/acme/empty").mkdirs()
+        val vdir = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(dir)!!
+        val result = GitTrackedFiles.load(project, listOf(vdir))
+        assertEmpty(result.failures)
+        val tree = result.tree
+        assertEquals(true, tree.isTrackedDir("$base/web/modules/custom/foo/src"))
+        assertEquals(false, tree.isTrackedDir("$base/vendor/acme/lib/src"))
+
+        // Simulate PhpStorm's own damage, then plan.
+        ModuleRootModificationUtil.updateModel(module) { model ->
+            val entry = model.contentEntries.single()
+            entry.addSourceFolder(VfsUtilCore.pathToUrl("$base/vendor/acme/lib/src"), false).packagePrefix = "Acme\\"
+            entry.addSourceFolder(VfsUtilCore.pathToUrl("$base/web/modules/custom/foo/tests"), true)
+            entry.addSourceFolder(VfsUtilCore.pathToUrl("$base/manual/empty"), false).packagePrefix = "Manual\\"
+            entry.addSourceFolder(VfsUtilCore.pathToUrl("$base/vendor/acme/empty"), false).packagePrefix = "Empty\\"
+        }
+        val probe = IgnoreProbe { GitTrackedFiles.probeUnignored(project, tree, it) }
+        assertEquals(
+            setOf("$base/manual/empty"),
+            probe.unignored(listOf("$base/manual/empty", "$base/vendor/acme/empty")),
+        )
+        val plan = Planner.plan(
+            ProjectRoots.read(project), ProviderContext(tree, FileSystemAccess, RulesSettings()), probe = probe,
+        )
+        WriteAction.runAndWait<Throwable> { assertEmpty(ProjectRoots.apply(project, plan.changes)) }
+        assertSameElements(
+            ProjectRoots.read(project).map { it.spec },
+            RootSpec("$base/app", "App\\", RootKind.SOURCE),
+            RootSpec("$base/web/modules/custom/foo/src", "Drupal\\foo\\", RootKind.SOURCE),
+            RootSpec("$base/web/modules/custom/foo/tests/src", "Drupal\\Tests\\foo\\", RootKind.TEST),
+            RootSpec("$base/web/modules/custom/bar/src", "Drupal\\bar\\", RootKind.SOURCE),
+            RootSpec("$base/manual/empty", "Manual\\", RootKind.SOURCE),
+        )
+    }
+
+    fun testExternalChangesAreLoggedWithCallStack() {
+        Psr4RootsMonitor.getInstance(project).takeSnapshot()
+        ModuleRootModificationUtil.updateModel(module) { model ->
+            model.contentEntries.single().addSourceFolder(VfsUtilCore.pathToUrl("$base/app"), true)
+        }
+        val entry = Psr4ChangeLog.getInstance(project).entries().last()
+        assertEquals(EntrySource.EXTERNAL, entry.source)
+        assertEquals(setOf(RootSpec("$base/app", "", RootKind.TEST)), entry.added)
+        assertTrue(entry.trigger.joinToString("\n"), entry.trigger.any { "IdeIntegrationTest" in it })
+    }
+}

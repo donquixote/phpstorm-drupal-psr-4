@@ -1,0 +1,53 @@
+<idea-plugin>
+    <id>drupalpsr4.mappings</id>
+    <name>Drupal PSR-4 Mappings</name>
+    <vendor>drupal-psr-4</vendor>
+    <description><![CDATA[
+    <p>Keeps PSR-4 namespace roots (source and test roots with a namespace prefix) in line with rules,
+    and restores them whenever PhpStorm or anything else changes them.</p>
+    <ul>
+      <li>Drupal extensions: <code>src/</code> → <code>Drupal\name\</code>,
+          <code>tests/src/</code> → <code>Drupal\Tests\name\</code> (test root).</li>
+      <li>Drupal core: <code>lib/Drupal/X/</code> and <code>tests/Drupal/X/</code> → <code>Drupal\X\</code>.</li>
+      <li><code>composer.json</code> autoload entries of files tracked by git.</li>
+      <li>Only code that git would track is mapped. Optional cleanup of roots in git-ignored code
+          and of <code>tests</code> directories mapped to the root namespace.</li>
+      <li>Logs every root change, with the call stack of whatever made it.</li>
+    </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.jetbrains.php</depends>
+    <depends>Git4Idea</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="drupalpsr4.ide.Psr4StartupActivity"/>
+        <projectConfigurable parentId="reference.webide.settings.project.settings.php"
+                             instance="drupalpsr4.ide.Psr4Configurable"
+                             id="drupalpsr4.settings"
+                             displayName="Drupal PSR-4 Mappings"/>
+        <toolWindow id="PSR-4 Mappings" anchor="bottom" secondary="true"
+                    icon="AllIcons.Nodes.Package"
+                    factoryClass="drupalpsr4.ide.Psr4ToolWindowFactory"/>
+    </extensions>
+
+    <projectListeners>
+        <listener class="drupalpsr4.ide.Psr4RootsListener"
+                  topic="com.intellij.openapi.roots.ModuleRootListener"/>
+        <listener class="drupalpsr4.ide.Psr4GitListener"
+                  topic="git4idea.repo.GitRepositoryChangeListener"/>
+        <listener class="drupalpsr4.ide.Psr4VcsMappingListener"
+                  topic="com.intellij.dvcs.repo.VcsRepositoryMappingListener"/>
+        <listener class="drupalpsr4.ide.Psr4FileListener"
+                  topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+    </projectListeners>
+
+    <actions>
+        <action id="drupalpsr4.Reapply" class="drupalpsr4.ide.ReapplyMappingsAction"
+                text="Reapply PSR-4 Mappings"
+                description="Recompute namespace roots from the rules and apply the differences"
+                icon="AllIcons.Actions.Refresh">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
