@@ -1,0 +1,41 @@
+# Notes for coding agents
+
+This file only holds what is not written down elsewhere. Read these first:
+
+- [SPEC.md](SPEC.md): the required behaviour. It is the source of truth for
+  what the plugin does.
+- [README.md](README.md): what users see, build and test commands
+  (*Building*), and where the code lives (*Code layout*).
+
+## Working rules
+
+- **Change SPEC.md together with the behaviour.** If a change alters what the
+  plugin does, update SPEC.md in the same change, and README.md if users would
+  notice it. Don't copy spec text into this file or into code comments; refer
+  to it instead.
+- **Cleanup rules only target mappings that come back on their own.** Only add
+  or widen a cleanup rule for mappings that PhpStorm (or something else)
+  recreates automatically and repeatedly, as shown by the plugin's change log
+  (`EXTERNAL` entries). A mapping created once by a user action, such as
+  running another plugin's "detect roots" action, is user data. Leave it
+  alone, even if it looks wrong.
+- **Keep `drupalpsr4.core` free of IDE APIs.** It may use Gson (bundled with
+  the platform) but nothing from `com.intellij.*`, so the rules can be tested
+  with plain unit tests. PhpStorm integration belongs in `drupalpsr4.ide`.
+- **Add tests with rule changes.** Rule logic is tested in
+  `src/test/kotlin/drupalpsr4/core/PlannerTest.kt`, and IDE wiring in
+  `src/test/kotlin/drupalpsr4/ide/IdeIntegrationTest.kt`.
+
+## Environment
+
+- Gradle needs JDK 21 on the `PATH` or in `JAVA_HOME`; it does not download
+  one.
+- `./gradlew test` may report the tests as `UP-TO-DATE` and reuse the last
+  result. Use `./gradlew test --rerun` to force a new run.
+- `RealCheckoutTest` is skipped unless `PSR4_CHECKOUT` points to a git working
+  tree, such as a Drupal site. It then prints the roots the providers would
+  produce, to stdout or to the file named in `PSR4_REPORT`. Use it to check
+  rule changes against real code.
+- Compatibility claims (since-build 253, verified IDE versions) live in
+  SPEC.md and `build.gradle.kts`. If you change one, change the other and run
+  `./gradlew verifyPlugin`.
