@@ -28,6 +28,10 @@ Read these first:
   It may use Gson (bundled with the platform) but nothing from `com.intellij.*`,
   so the rules can be tested with plain unit tests.
   PhpStorm integration belongs in `drupalpsr4.ide`.
+- **Never change the plugin ID.**
+  The ID in `plugin.xml`, `io.github.donquixote.drupalpsr4`,
+  identifies the plugin on the JetBrains Marketplace,
+  and updates only reach users while it stays the same.
 - **Add tests with rule changes.**
   Rule logic is tested in `src/test/kotlin/drupalpsr4/core/PlannerTest.kt`,
   and IDE wiring in `src/test/kotlin/drupalpsr4/ide/IdeIntegrationTest.kt`.

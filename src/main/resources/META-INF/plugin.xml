@@ -1,7 +1,7 @@
 <idea-plugin>
-    <id>drupalpsr4.mappings</id>
+    <id>io.github.donquixote.drupalpsr4</id>
     <name>Drupal PSR-4 Mappings</name>
-    <vendor>drupal-psr-4</vendor>
+    <vendor url="https://github.com/donquixote">Andreas Hennings (donquixote)</vendor>
     <description><![CDATA[
     <p>Keeps PSR-4 namespace roots (source and test roots with a namespace prefix) in line with rules,
     and restores them whenever PhpStorm or anything else changes them.</p>
