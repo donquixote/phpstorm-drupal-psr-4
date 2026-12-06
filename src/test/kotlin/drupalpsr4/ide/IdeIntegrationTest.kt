@@ -129,6 +129,17 @@ class IdeIntegrationTest : HeavyPlatformTestCase() {
         assertTrue(entry.title, Regex("""\[composer sync: (on|off|not set \(off\))]$""").containsMatchIn(entry.title))
     }
 
+    fun testReapplyDelay() {
+        val settings = Psr4Settings.getInstance(project)
+        assertEquals(1500L, settings.reapplyDelayMs())
+        assertTrue(Psr4Settings.describe(settings.state).first().endsWith("(delay 1500 ms)"))
+        // Values edited by hand in .idea/drupalPsr4.xml are limited to the allowed range.
+        settings.state.reapplyDelayMs = -5
+        assertEquals(0L, settings.reapplyDelayMs())
+        settings.state.reapplyDelayMs = 10_000_000
+        assertEquals(60_000L, settings.reapplyDelayMs())
+    }
+
     fun testLoggingSettings() {
         val state = Psr4Settings.getInstance(project).state
         val log = Psr4ChangeLog.getInstance(project)

@@ -17,6 +17,8 @@ class Psr4Settings(private val project: Project) : PersistentStateComponent<Psr4
 
     class State {
         var autoApply: Boolean = true
+        /** How long automatic runs wait for further events, so that a burst of changes is handled in one run. */
+        var reapplyDelayMs: Int = DEFAULT_REAPPLY_DELAY_MS
         var drupalExtensions: Boolean = true
         var drupalCore: Boolean = true
         var drupalCoreRecipes: Boolean = true
@@ -82,14 +84,20 @@ class Psr4Settings(private val project: Project) : PersistentStateComponent<Psr4
         Psr4ChangeLog.getInstance(project).add(LogEntry(LocalDateTime.now(), EntrySource.INFO, "Settings ($reason)", lines))
     }
 
+    /** The delay of automatic runs, limited to [REAPPLY_DELAY_RANGE] in case the stored value was edited by hand. */
+    fun reapplyDelayMs(): Long = state.reapplyDelayMs.coerceIn(REAPPLY_DELAY_RANGE).toLong()
+
     companion object {
+        const val DEFAULT_REAPPLY_DELAY_MS = 1500
+        val REAPPLY_DELAY_RANGE = 0..60_000
+
         fun getInstance(project: Project): Psr4Settings = project.getService(Psr4Settings::class.java)
 
         private fun onOff(b: Boolean) = if (b) "on" else "off"
 
         /** The plugin's settings as log lines. */
         fun describe(s: State): List<String> = listOf(
-            "Reapply automatically: ${onOff(s.autoApply)}",
+            "Reapply automatically: ${onOff(s.autoApply)} (delay ${s.reapplyDelayMs.coerceIn(REAPPLY_DELAY_RANGE)} ms)",
             "Providers: Drupal extensions ${onOff(s.drupalExtensions)}; " +
                 "Drupal core ${onOff(s.drupalCore)} (recipe tests ${onOff(s.drupalCoreRecipes)}); " +
                 "composer.json ${onOff(s.composer)} (autoload-dev as test ${onOff(s.composerAutoloadDevAsTest)}, " +

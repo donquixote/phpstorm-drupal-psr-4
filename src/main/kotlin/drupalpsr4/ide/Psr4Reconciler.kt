@@ -46,7 +46,8 @@ class Psr4Reconciler(private val project: Project, private val cs: CoroutineScop
     init {
         @OptIn(FlowPreview::class)
         cs.launch {
-            requests.debounce(DEBOUNCE_MS).collect {
+            // The delay is read for every request, so a changed setting applies right away.
+            requests.debounce { Psr4Settings.getInstance(project).reapplyDelayMs() }.collect {
                 try {
                     run(manual = false)
                 } catch (e: kotlinx.coroutines.CancellationException) {
@@ -180,7 +181,6 @@ class Psr4Reconciler(private val project: Project, private val cs: CoroutineScop
 
     companion object {
         private val LOG = logger<Psr4Reconciler>()
-        private const val DEBOUNCE_MS = 1500L
         private const val LOOP_WINDOW_MS = 60_000L
         private const val LOOP_MAX_APPLIES = 8
         private const val LOOP_PAUSE_MS = 10 * 60_000L

@@ -19,7 +19,9 @@ import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
 import com.intellij.ui.content.ContentFactory
 import com.intellij.ui.dsl.builder.AlignX
+import com.intellij.ui.dsl.builder.bindIntText
 import com.intellij.ui.dsl.builder.bindItem
+import com.intellij.ui.dsl.builder.columns
 import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.bindText
 import com.intellij.ui.dsl.builder.panel
@@ -127,10 +129,24 @@ class Psr4ToolWindowFactory : ToolWindowFactory, DumbAware {
 class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal PSR-4 Mappings") {
     override fun createPanel() = panel {
         val s = Psr4Settings.getInstance(project).state
+        lateinit var autoApply: com.intellij.ui.dsl.builder.Cell<javax.swing.JCheckBox>
         row {
-            checkBox("Reapply mappings automatically")
+            autoApply = checkBox("Reapply mappings automatically")
                 .bindSelected(s::autoApply)
                 .comment("After git operations, file changes, and whenever something else changes the roots.")
+        }
+        indent {
+            row("Delay before reapplying:") {
+                intTextField(Psr4Settings.REAPPLY_DELAY_RANGE)
+                    .bindIntText(s::reapplyDelayMs)
+                    .columns(6)
+                    .gap(com.intellij.ui.dsl.builder.RightGap.SMALL)
+                label("ms")
+            }.enabledIf(autoApply.selected)
+                .rowComment(
+                    "Waits for further events, so that a burst of changes is handled in one run. " +
+                        "Default ${Psr4Settings.DEFAULT_REAPPLY_DELAY_MS} ms.",
+                )
         }
         group("Providers") {
             row { checkBox("Drupal extensions (src/ and tests/src/ of modules, themes, profiles)").bindSelected(s::drupalExtensions) }

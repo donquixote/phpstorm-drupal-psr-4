@@ -141,7 +141,8 @@ root, so this is how hand-made mappings are kept.
 
 ## Triggers
 
-The plugin reconciles, with a short delay to batch events:
+The plugin reconciles after a delay that batches events (setting, 0–60000 ms,
+default 1500 ms; a manual run starts at once):
 
 - after the project opens and git repositories are loaded;
 - after any git repository change (checkout, merge, rebase, pull, …);
