@@ -11,6 +11,11 @@ version = "0.1.0"
 
 kotlin {
     jvmToolchain(21)
+    compilerOptions {
+        // Don't generate forwarding methods for the platform's interface default methods; they made the
+        // Plugin Verifier report deprecated methods such as ToolWindowFactory.isApplicable as overridden.
+        jvmDefault.set(org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode.NO_COMPATIBILITY)
+    }
 }
 
 repositories {
