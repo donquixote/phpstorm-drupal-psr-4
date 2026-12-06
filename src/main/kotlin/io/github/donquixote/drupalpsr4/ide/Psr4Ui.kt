@@ -19,6 +19,7 @@ import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
 import com.intellij.ui.content.ContentFactory
 import com.intellij.ui.dsl.builder.AlignX
+import com.intellij.ui.dsl.builder.bind
 import com.intellij.ui.dsl.builder.bindIntText
 import com.intellij.ui.dsl.builder.bindItem
 import com.intellij.ui.dsl.builder.columns
@@ -28,9 +29,11 @@ import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.dsl.builder.rows
 import com.intellij.ui.dsl.builder.selected
 import com.intellij.ui.dsl.builder.toNullableProperty
+import com.intellij.ui.layout.not
 import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 import com.intellij.util.ui.JBFont
 import io.github.donquixote.drupalpsr4.core.TestsCleanup
+import io.github.donquixote.drupalpsr4.ide.Psr4Settings.ReapplyMode
 import java.time.format.DateTimeFormatter
 
 class ReapplyMappingsAction : AnAction(), DumbAware {
@@ -143,21 +146,29 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
                 ),
             )
         }
-        lateinit var autoApply: com.intellij.ui.dsl.builder.Cell<javax.swing.JCheckBox>
-        row {
-            autoApply = checkBox("Reapply mappings automatically")
-                .bindSelected(s::autoApply)
-                .comment(
+        lateinit var never: com.intellij.ui.dsl.builder.Cell<javax.swing.JRadioButton>
+        buttonsGroup("Reapply mappings automatically:") {
+            row { radioButton("Ask first", ReapplyMode.ASK) }
+            row { radioButton("Yes", ReapplyMode.ALWAYS) }
+            row { never = radioButton("No", ReapplyMode.NEVER) }
+            row {
+                comment(
                     lines(
-                        "The plugin reapplies its mappings after git operations, after file changes, " +
+                        "The plugin can reapply its mappings after git operations, after file changes, " +
                             "and whenever something else changes the mappings.",
-                        "If this option is off, the plugin only applies its mappings when you:",
-                        "• choose Tools → Reapply PSR-4 Mappings,",
-                        "• click the same button in the PSR-4 Mappings tool window, or",
-                        "• click OK or Apply on this page.",
+                        "With Ask first, the plugin does not change anything on its own. " +
+                            "When it would change the mappings, it shows a notification instead. " +
+                            "The notification lets you apply the changes, look at them first, " +
+                            "or turn automatic reapplying off for this project.",
+                        "When you click OK or Apply on this page, the plugin checks the mappings at once " +
+                            "and follows the option above.",
+                        "You can also apply the mappings yourself at any time:",
+                        "• choose Tools → Reapply PSR-4 Mappings, or",
+                        "• click the same button in the PSR-4 Mappings tool window.",
                     ),
                 )
-        }
+            }
+        }.bind(s::reapply)
         indent {
             row("Delay before reapplying:") {
                 intTextField(Psr4Settings.REAPPLY_DELAY_RANGE)
@@ -165,7 +176,7 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
                     .columns(6)
                     .gap(com.intellij.ui.dsl.builder.RightGap.SMALL)
                 label("ms")
-            }.enabledIf(autoApply.selected)
+            }.enabledIf(never.selected.not())
                 .rowComment(
                     lines(
                         "The plugin waits this long for further events, so that it handles a burst of changes " +
@@ -336,6 +347,6 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
         super.apply()
         Psr4Settings.getInstance(project).logSettings("settings changed", onlyIfChanged = true)
         Psr4ChangeLog.getInstance(project).settingsChanged()
-        Psr4Reconciler.getInstance(project).runNow("settings changed")
+        Psr4Reconciler.getInstance(project).runNow("settings changed", manual = false)
     }
 }

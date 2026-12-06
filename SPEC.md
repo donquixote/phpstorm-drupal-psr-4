@@ -170,6 +170,31 @@ The plugin reconciles after a delay that batches events
 
 Changes made by the plugin itself do not trigger another run.
 
+### Reapply mode
+
+A setting decides what automatic runs do with the changes they find:
+
+- **Ask first** (the default):
+  the run changes nothing.
+  If it would change the mappings,
+  the plugin shows a notification that stays until the user answers it,
+  and records an `INFO` entry in the change log.
+  It shows at most one such notification at a time.
+  The notification offers three actions:
+  - *Apply and keep up to date* switches the mode to *Yes* and starts a run at once.
+  - *Show changes* lists the changes in the change log without applying them,
+    and opens the tool window.
+  - *Not in this project* switches the mode to *No*.
+- **Yes**: the run applies its changes.
+- **No**: the plugin does not run automatically.
+
+A project without stored settings starts with *Ask first*,
+so installing the plugin changes nothing without the user's consent.
+Manual runs (*Tools → Reapply PSR-4 Mappings* and the tool window button)
+apply their changes in every mode.
+Applying the settings page starts a run at once,
+and that run follows the mode like an automatic run.
+
 ## Change log
 
 Every change to source/test roots is recorded with a before/after diff:

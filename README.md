@@ -24,8 +24,14 @@ See [SPEC.md](SPEC.md) for the full rules.
 
 ## Using it
 
+- In a new project, the plugin asks before it changes anything.
+  When it would change the mappings for the first time,
+  a notification offers to apply the changes and keep them up to date,
+  to show the changes first,
+  or to leave this project alone.
 - *Tools → Reapply PSR-4 Mappings* runs the rules immediately.
-- *Settings → PHP → Drupal PSR-4 Mappings* switches automatic reapplying and its delay (default 1500 ms),
+- *Settings → PHP → Drupal PSR-4 Mappings* sets automatic reapplying (ask first, yes or no)
+  and its delay (default 1500 ms),
   providers, cleanup rules
   and the two outputs of the change log (tool window and log file),
   and holds the list of protected mappings.

@@ -24,7 +24,7 @@ class IdeIntegrationTest : HeavyPlatformTestCase() {
 
     override fun setUp() {
         super.setUp()
-        Psr4Settings.getInstance(project).state.autoApply = false
+        Psr4Settings.getInstance(project).state.reapply = Psr4Settings.ReapplyMode.NEVER
         dir = createTempDirectory()
         base = normalizePath(dir.path)
         write("composer.json", """{"autoload":{"psr-4":{"App\\":"app/"}}}""")
@@ -127,6 +127,35 @@ class IdeIntegrationTest : HeavyPlatformTestCase() {
         assertTrue(entry.trigger.joinToString("\n"), entry.trigger.any { "IdeIntegrationTest" in it })
         // The PHP plugin's internal class must still be found by name.
         assertTrue(entry.title, Regex("""\[composer sync: (on|off|not set \(off\))]$""").containsMatchIn(entry.title))
+    }
+
+    fun testAskFirstChangesNothingUntilConfirmed() {
+        val settings = Psr4Settings.getInstance(project)
+        assertEquals(Psr4Settings.ReapplyMode.ASK, Psr4Settings.State().reapply)
+        settings.state.reapply = Psr4Settings.ReapplyMode.ASK
+        // The cleanup rule for missing directories would remove this mapping.
+        ModuleRootModificationUtil.updateModel(module) { model ->
+            model.contentEntries.single().addSourceFolder(VfsUtilCore.pathToUrl("$base/gone"), false).packagePrefix = "Gone\\"
+        }
+        val reconciler = Psr4Reconciler.getInstance(project)
+
+        // No write action happens in this mode, so blocking the EDT is safe here.
+        kotlinx.coroutines.runBlocking { reconciler.runOnce(manual = false) }
+        assertEquals(listOf("$base/gone"), ProjectRoots.read(project).map { it.spec.path })
+        val asked = reconciler.confirmation
+        assertNotNull(asked)
+        assertTrue(asked!!.content, "1 change" in asked.content)
+
+        // Later automatic runs don't ask again while the notification is open.
+        kotlinx.coroutines.runBlocking { reconciler.runOnce(manual = false) }
+        assertSame(asked, reconciler.confirmation)
+
+        // "Not in this project" turns automatic reapplying off and closes the notification.
+        reconciler.decline()
+        assertEquals(Psr4Settings.ReapplyMode.NEVER, settings.state.reapply)
+        assertTrue(asked.isExpired)
+        assertNull(reconciler.confirmation)
+        assertTrue(Psr4ChangeLog.getInstance(project).entries().last().lines.any { "Reapply automatically: off" in it })
     }
 
     fun testReapplyDelay() {

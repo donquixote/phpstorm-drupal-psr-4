@@ -30,6 +30,7 @@
                              instance="io.github.donquixote.drupalpsr4.ide.Psr4Configurable"
                              id="drupalpsr4.settings"
                              displayName="Drupal PSR-4 Mappings"/>
+        <notificationGroup id="Drupal PSR-4 Mappings" displayType="STICKY_BALLOON"/>
         <toolWindow id="PSR-4 Mappings" anchor="bottom" secondary="true"
                     icon="AllIcons.Nodes.Package"
                     factoryClass="io.github.donquixote.drupalpsr4.ide.Psr4ToolWindowFactory"/>

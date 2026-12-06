@@ -15,8 +15,17 @@ import java.time.LocalDateTime
 @State(name = "DrupalPsr4Settings", storages = [Storage("drupalPsr4.xml")])
 class Psr4Settings(private val project: Project) : PersistentStateComponent<Psr4Settings.State> {
 
+    /** Whether automatic runs apply their changes. Manual runs always apply them. */
+    enum class ReapplyMode(val label: String) {
+        /** Automatic runs don't change anything; they ask once per session, with a notification, instead. */
+        ASK("ask first"),
+        ALWAYS("on"),
+        NEVER("off"),
+    }
+
     class State {
-        var autoApply: Boolean = true
+        /** New projects start with [ReapplyMode.ASK], so that installing the plugin changes nothing unasked. */
+        var reapply: ReapplyMode = ReapplyMode.ASK
         /** How long automatic runs wait for further events, so that a burst of changes is handled in one run. */
         var reapplyDelayMs: Int = DEFAULT_REAPPLY_DELAY_MS
         var drupalExtensions: Boolean = true
@@ -97,7 +106,7 @@ class Psr4Settings(private val project: Project) : PersistentStateComponent<Psr4
 
         /** The plugin's settings as log lines. */
         fun describe(s: State): List<String> = listOf(
-            "Reapply automatically: ${onOff(s.autoApply)} (delay ${s.reapplyDelayMs.coerceIn(REAPPLY_DELAY_RANGE)} ms)",
+            "Reapply automatically: ${s.reapply.label} (delay ${s.reapplyDelayMs.coerceIn(REAPPLY_DELAY_RANGE)} ms)",
             "Providers: Drupal extensions ${onOff(s.drupalExtensions)}; " +
                 "Drupal core ${onOff(s.drupalCore)} (recipe tests ${onOff(s.drupalCoreRecipes)}); " +
                 "composer.json ${onOff(s.composer)} (autoload-dev as test ${onOff(s.composerAutoloadDevAsTest)}, " +
