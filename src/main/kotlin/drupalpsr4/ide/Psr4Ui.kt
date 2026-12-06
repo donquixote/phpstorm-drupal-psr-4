@@ -127,14 +127,20 @@ class Psr4ToolWindowFactory : ToolWindowFactory, DumbAware {
 }
 
 class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal PSR-4 Mappings") {
+    /** Joins the parts of a description with line breaks; comments on the settings page render simple HTML. */
+    private fun lines(vararg parts: String) = parts.joinToString("<br>")
+
     override fun createPanel() = panel {
         val s = Psr4Settings.getInstance(project).state
         row {
             comment(
-                "This plugin maps directories to PHP namespaces, following the PSR-4 standard. PhpStorm stores " +
-                    "each mapping as a source or test folder with a namespace prefix, which you can see under " +
-                    "Settings → Directories. The plugin only maps code that git would track: files that are " +
-                    "committed, and new files that git does not ignore.",
+                lines(
+                    "This plugin maps directories to PHP namespaces, following the PSR-4 standard. " +
+                        "PhpStorm stores each mapping as a source or test folder with a namespace prefix, " +
+                        "which you can see under Settings → Directories.",
+                    "The plugin only maps code that git would track: " +
+                        "files that are committed, and new files that git does not ignore.",
+                ),
             )
         }
         lateinit var autoApply: com.intellij.ui.dsl.builder.Cell<javax.swing.JCheckBox>
@@ -142,10 +148,14 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
             autoApply = checkBox("Reapply mappings automatically")
                 .bindSelected(s::autoApply)
                 .comment(
-                    "The plugin reapplies its mappings after git operations, after file changes, and whenever " +
-                        "something else changes the mappings. If this option is off, the plugin only applies its " +
-                        "mappings when you choose Tools → Reapply PSR-4 Mappings, when you click the same button " +
-                        "in the PSR-4 Mappings tool window, or when you click OK or Apply on this page.",
+                    lines(
+                        "The plugin reapplies its mappings after git operations, after file changes, " +
+                            "and whenever something else changes the mappings.",
+                        "If this option is off, the plugin only applies its mappings when you:",
+                        "• choose Tools → Reapply PSR-4 Mappings,",
+                        "• click the same button in the PSR-4 Mappings tool window, or",
+                        "• click OK or Apply on this page.",
+                    ),
                 )
         }
         indent {
@@ -157,16 +167,22 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
                 label("ms")
             }.enabledIf(autoApply.selected)
                 .rowComment(
-                    "The plugin waits this long for further events, so that it handles a burst of changes in a " +
-                        "single run. The default is ${Psr4Settings.DEFAULT_REAPPLY_DELAY_MS} ms.",
+                    lines(
+                        "The plugin waits this long for further events, so that it handles a burst of changes " +
+                            "in a single run.",
+                        "The default is ${Psr4Settings.DEFAULT_REAPPLY_DELAY_MS} ms.",
+                    ),
                 )
         }
         group("Providers") {
             row {
                 comment(
-                    "Each provider is a source of mappings that the plugin creates. The plugin never maps " +
-                        "directories that git ignores. If two providers map the same directory in different ways, " +
-                        "the provider that comes first in this list wins.",
+                    lines(
+                        "Each provider is a source of mappings that the plugin creates. " +
+                            "The plugin never maps directories that git ignores.",
+                        "If two providers map the same directory in different ways, " +
+                            "the provider that comes first in this list wins.",
+                    ),
                 )
             }
             row {
@@ -192,10 +208,13 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
                 composer = checkBox("composer.json files")
                     .bindSelected(s::composer)
                     .comment(
-                        "The plugin maps the autoload and autoload-dev entries of each composer.json file. It " +
-                            "skips composer.json files inside vendor/, node_modules/, fixtures/ and hidden " +
-                            "directories, even when git tracks them. For example, the test fixtures in Drupal core " +
-                            "declare packages that do not really exist.",
+                        lines(
+                            "The plugin maps the autoload and autoload-dev entries of each composer.json file.",
+                            "It skips composer.json files inside vendor/, node_modules/, fixtures/ " +
+                                "and hidden directories, even when git tracks them. " +
+                                "For example, the test fixtures in Drupal core declare packages " +
+                                "that do not really exist.",
+                        ),
                     )
             }
             indent {
@@ -213,8 +232,11 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
                     checkBox("Include entries for the root namespace")
                         .bindSelected(s::composerEmptyPrefix)
                         .comment(
-                            "These entries have an empty prefix, such as \"psr-4\": {\"\": \"src/\"}, and map a " +
-                                "whole directory to the root namespace. The plugin skips them unless this option is on.",
+                            lines(
+                                "These entries have an empty prefix, such as \"psr-4\": {\"\": \"src/\"}, " +
+                                    "and map a whole directory to the root namespace.",
+                                "The plugin skips them unless this option is on.",
+                            ),
                         )
                 }.enabledIf(composer.selected)
             }
@@ -222,10 +244,13 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
         group("Cleanup of Other Mappings") {
             row {
                 comment(
-                    "These rules apply to mappings that no provider creates. PhpStorm adds most of these mappings " +
-                        "itself, for example when it synchronizes with composer.json or with the PHPUnit " +
-                        "configuration. The rules also remove mappings that you created by hand, unless you list " +
-                        "them under Protected Mappings.",
+                    lines(
+                        "These rules apply to mappings that no provider creates. " +
+                            "PhpStorm adds most of these mappings itself, for example when it synchronizes " +
+                            "with composer.json or with the PHPUnit configuration.",
+                        "The rules also remove mappings that you created by hand, " +
+                            "unless you list them under Protected Mappings.",
+                    ),
                 )
             }
             row {
@@ -240,16 +265,19 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
                 checkBox("Remove mappings of directories that no longer exist")
                     .bindSelected(s::cleanupMissing)
                     .comment(
-                        "PhpStorm sometimes adds mappings for directories that do not exist, and it keeps the " +
-                            "mappings of directories that were deleted.",
+                        "PhpStorm sometimes adds mappings for directories that do not exist, " +
+                            "and it keeps the mappings of directories that were deleted.",
                     )
             }
             row("Remove mappings of 'tests' directories to the root namespace:") {
                 comboBox(TestsCleanup.entries, textListCellRenderer { it?.label })
                     .bindItem(s::cleanupTests.toNullableProperty())
             }.rowComment(
-                "PhpStorm marks tests/ directories as test folders without a namespace prefix, which maps them to " +
-                    "the root namespace. This option decides where the plugin removes such mappings.",
+                lines(
+                    "PhpStorm marks tests/ directories as test folders without a namespace prefix, " +
+                        "which maps them to the root namespace.",
+                    "This option decides where the plugin removes such mappings.",
+                ),
             )
         }
         group("Protected Mappings") {
@@ -262,36 +290,43 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
                         { v -> s.protectedPaths = v.lines().map { it.trim() }.filter { it.isNotEmpty() }.toMutableList() },
                     )
                     .comment(
-                        "The plugin never changes or removes the mappings of the directories listed here. Enter " +
-                            "one directory per line, relative to the project directory and without a leading " +
-                            "slash, for example web/modules/custom/foo/src. Each line protects only the mapping of " +
-                            "that exact directory, not the mappings of its subdirectories. Wildcards such as * are " +
-                            "not supported.",
+                        lines(
+                            "The plugin never changes or removes the mappings of the directories listed here.",
+                            "Enter one directory per line, relative to the project directory " +
+                                "and without a leading slash, for example web/modules/custom/foo/src.",
+                            "Each line protects only the mapping of that exact directory, " +
+                                "not the mappings of its subdirectories. Wildcards such as * are not supported.",
+                        ),
                     )
             }
         }
         group("Change Log") {
             row {
                 comment(
-                    "The change log records every change to the mappings. It includes the changes that this " +
-                        "plugin makes, and the changes that PhpStorm or other plugins make, together with the code " +
-                        "that made them. The log helps you find out what keeps changing your mappings.",
+                    lines(
+                        "The change log records every change to the mappings. " +
+                            "It includes the changes that this plugin makes, and the changes that PhpStorm " +
+                            "or other plugins make, together with the code that made them.",
+                        "The log helps you find out what keeps changing your mappings.",
+                    ),
                 )
             }
             row {
                 checkBox("Show changes in the PSR-4 Mappings tool window")
                     .bindSelected(s::logToToolWindow)
                     .comment(
-                        "The tool window lists the changes of the current session, with the most relevant lines " +
-                            "of each call stack.",
+                        "The tool window lists the changes of the current session, " +
+                            "with the most relevant lines of each call stack.",
                     )
             }
             row {
                 checkBox("Write changes to drupal-psr4.log")
                     .bindSelected(s::logToFile)
                     .comment(
-                        "The file is in the IDE log directory and contains the complete call stacks. If this option " +
-                            "is off, the plugin writes its warnings to the IDE's own log instead.",
+                        lines(
+                            "The file is in the IDE log directory and contains the complete call stacks.",
+                            "If this option is off, the plugin writes its warnings to the IDE's own log instead.",
+                        ),
                     )
             }
         }
