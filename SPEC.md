@@ -160,7 +160,10 @@ Every change to source/test roots is recorded with a before/after diff:
 - changes by the plugin itself;
 - changes by anything else, with the call stack at the time of the change,
   to help find the trigger. Frames of other roots listeners handling the same
-  event are not reported as the trigger. Changes the plugin then reverts are marked.
+  event are not reported as the trigger. Each entry also records PhpStorm's
+  *Synchronize IDE settings with composer.json* option at that moment (`on`,
+  `off`, `not set (off)`, or `unknown` if PhpStorm's internal class cannot be
+  found). Changes the plugin then reverts are marked.
 
 Output:
 

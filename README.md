@@ -25,7 +25,8 @@ else changes them. See [SPEC.md](SPEC.md) for the full rules.
 - The *PSR-4 Mappings* tool window lists the changes of this session:
   - `PLUGIN`: changes the plugin made, with the rule behind each one.
   - `EXTERNAL`: changes made by something else, with the most specific call
-    stack frames and how many of them the plugin reverted.
+    stack frames, how many of them the plugin reverted, and whether PhpStorm's
+    composer sync option was on at the time.
 - The full log with complete call stacks is `drupal-psr4.log` in the IDE log
   directory (*Help → Show Log in Files*, or the tool window's *Open Log File*
   button).

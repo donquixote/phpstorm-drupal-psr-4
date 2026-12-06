@@ -125,5 +125,7 @@ class IdeIntegrationTest : HeavyPlatformTestCase() {
         assertEquals(EntrySource.EXTERNAL, entry.source)
         assertEquals(setOf(RootSpec("$base/app", "", RootKind.TEST)), entry.added)
         assertTrue(entry.trigger.joinToString("\n"), entry.trigger.any { "IdeIntegrationTest" in it })
+        // The PHP plugin's internal class must still be found by name.
+        assertTrue(entry.title, Regex("""\[composer sync: (on|off|not set \(off\))]$""").containsMatchIn(entry.title))
     }
 }

@@ -38,7 +38,8 @@ class Psr4RootsMonitor(private val project: Project) {
             LogEntry(
                 LocalDateTime.now(), EntrySource.EXTERNAL,
                 "Roots changed by ${trigger.firstOrNull()?.let(::shortFrame) ?: "unknown"} " +
-                    "(${removed.size} removed, ${added.size} added)",
+                    "(${removed.size} removed, ${added.size} added) " +
+                    "[composer sync: ${ComposerSyncState.describe(project)}]",
                 lines, added, removed, trigger,
             ),
             fullStack = "Thread: ${Thread.currentThread().name}\n" + stack.joinToString("\n") { "at $it" },
