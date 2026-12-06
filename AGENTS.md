@@ -26,6 +26,13 @@ This file only holds what is not written down elsewhere. Read these first:
   `src/test/kotlin/drupalpsr4/core/PlannerTest.kt`, and IDE wiring in
   `src/test/kotlin/drupalpsr4/ide/IdeIntegrationTest.kt`.
 
+## Writing style
+
+- **Colons.** After a colon that introduces a list or an explanation that is
+  not a full sentence, continue in lowercase. If the part after the colon
+  would be a full sentence, write two sentences instead of joining them with
+  a colon.
+
 ## Environment
 
 - Gradle needs JDK 21 on the `PATH` or in `JAVA_HOME`; it does not download
