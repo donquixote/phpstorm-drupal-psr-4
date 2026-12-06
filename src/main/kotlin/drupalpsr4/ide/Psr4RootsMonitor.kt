@@ -60,7 +60,15 @@ class Psr4RootsMonitor(private val project: Project) {
             "com.intellij.platform.instanceContainer.",
         )
 
+        /**
+         * The project model notifies roots listeners from inside the commit that changed the roots. Frames above
+         * the first frame of that machinery are other listeners handling the same event (for example
+         * `PolyContextDiscoveryInfo$1.rootsChanged`), so they are not the code that changed the roots.
+         */
+        private val ROOTS_DISPATCH = listOf("com.intellij.openapi.roots.", "com.intellij.workspaceModel.")
+
         fun likelyTrigger(stack: Array<StackTraceElement>): List<String> = stack.asSequence()
+            .drop(stack.indexOfFirst { f -> ROOTS_DISPATCH.any { f.className.startsWith(it) } }.coerceAtLeast(0))
             .filter { f -> PLUMBING.none { f.className.startsWith(it) } }
             .map { it.toString() }
             .distinct()
