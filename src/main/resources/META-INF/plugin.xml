@@ -3,17 +3,31 @@
     <name>Drupal PSR-4 Mappings</name>
     <vendor url="https://github.com/donquixote">Andreas Hennings (donquixote)</vendor>
     <description><![CDATA[
-    <p>Keeps PSR-4 namespace roots (source and test roots with a namespace prefix) in line with rules,
-    and restores them whenever PhpStorm or anything else changes them.</p>
+    <p>This plugin keeps the PSR-4 namespace mappings of Drupal and Composer projects correct.
+    PhpStorm stores each mapping as a source or test folder with a namespace prefix.
+    Several IDE features change these mappings on their own,
+    for example the synchronization with composer.json and the automatic detection of test folders.
+    The plugin applies its own rules,
+    and it restores the mappings whenever something else changes them.</p>
+    <p>The plugin creates these mappings:</p>
     <ul>
-      <li>Drupal extensions: <code>src/</code> → <code>Drupal\name\</code>,
-          <code>tests/src/</code> → <code>Drupal\Tests\name\</code> (test root).</li>
-      <li>Drupal core: <code>lib/Drupal/X/</code> and <code>tests/Drupal/X/</code> → <code>Drupal\X\</code>.</li>
-      <li><code>composer.json</code> autoload entries of files tracked by git.</li>
-      <li>Only code that git would track is mapped. Optional cleanup of roots in git-ignored code
-          and of <code>tests</code> directories mapped to the root namespace.</li>
-      <li>Logs every root change, with the call stack of whatever made it.</li>
+      <li>For each Drupal module, theme and profile, the plugin maps <code>src/</code> to <code>Drupal\name\</code>,
+          and <code>tests/src/</code> to <code>Drupal\Tests\name\</code> as a test folder.</li>
+      <li>In Drupal core, the plugin maps <code>lib/Drupal/X/</code> and <code>tests/Drupal/X/</code>
+          to <code>Drupal\X\</code>.</li>
+      <li>The plugin maps the autoload and autoload-dev entries of <code>composer.json</code> files.</li>
     </ul>
+    <p>The plugin only maps code that git would track.
+    It can also remove mappings that PhpStorm adds by mistake:
+    mappings in directories that git ignores,
+    mappings of directories that no longer exist,
+    and <code>tests</code> directories that are mapped to the root namespace.</p>
+    <p>In a new project, the plugin asks before it changes anything.
+    A notification lets you apply the changes, look at them first, or leave the project alone.</p>
+    <p>The plugin records every change to the mappings,
+    together with the call stack of the code that made it.
+    This record helps you find out what keeps changing your mappings.
+    The settings are under <i>Settings | PHP | Drupal PSR-4 Mappings</i>.</p>
     ]]></description>
 
     <change-notes><![CDATA[
@@ -50,7 +64,7 @@
     <actions>
         <action id="drupalpsr4.Reapply" class="io.github.donquixote.drupalpsr4.ide.ReapplyMappingsAction"
                 text="Reapply PSR-4 Mappings"
-                description="Recompute namespace roots from the rules and apply the differences"
+                description="Computes the PSR-4 mappings from the rules and applies the differences"
                 icon="AllIcons.Actions.Refresh">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
         </action>
