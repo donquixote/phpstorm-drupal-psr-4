@@ -29,6 +29,10 @@ class Psr4Settings(private val project: Project) : PersistentStateComponent<Psr4
         var cleanupMissing: Boolean = true
         /** Paths relative to the project directory (or absolute), one root each. */
         var protectedPaths: MutableList<String> = mutableListOf()
+        /** Record changes in the session list of the *PSR-4 Mappings* tool window. */
+        var logToToolWindow: Boolean = true
+        /** Write changes, with call stacks, to `drupal-psr4.log` in the IDE log directory. */
+        var logToFile: Boolean = true
     }
 
     private var state = State()
@@ -94,6 +98,7 @@ class Psr4Settings(private val project: Project) : PersistentStateComponent<Psr4
                 "'tests' roots mapped to the root namespace: ${s.cleanupTests.label}",
             "Protected roots: " +
                 s.protectedPaths.map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("none") }.joinToString(", "),
+            "Change log: tool window ${onOff(s.logToToolWindow)}; log file ${onOff(s.logToFile)}",
         )
     }
 }

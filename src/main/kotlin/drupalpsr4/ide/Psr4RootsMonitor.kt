@@ -29,12 +29,17 @@ class Psr4RootsMonitor(private val project: Project) {
         if (added.isEmpty() && removed.isEmpty()) return
         val reconciler = Psr4Reconciler.getInstance(project)
         if (reconciler.applying) return
+        val changeLog = Psr4ChangeLog.getInstance(project)
+        if (!changeLog.isRecording) {
+            reconciler.request("roots changed externally")
+            return
+        }
 
         val stack = Throwable().stackTrace
         val trigger = likelyTrigger(stack)
         val lines = removed.sortedBy { it.path }.map { "- ${ProjectRoots.display(project, it)}" } +
             added.sortedBy { it.path }.map { "+ ${ProjectRoots.display(project, it)}" }
-        Psr4ChangeLog.getInstance(project).add(
+        changeLog.add(
             LogEntry(
                 LocalDateTime.now(), EntrySource.EXTERNAL,
                 "Roots changed by ${trigger.firstOrNull()?.let(::shortFrame) ?: "unknown"} " +
@@ -42,7 +47,11 @@ class Psr4RootsMonitor(private val project: Project) {
                     "[composer sync: ${ComposerSyncState.describe(project)}]",
                 lines, added, removed, trigger,
             ),
-            fullStack = "Thread: ${Thread.currentThread().name}\n" + stack.joinToString("\n") { "at $it" },
+            fullStack = if (changeLog.toFile) {
+                "Thread: ${Thread.currentThread().name}\n" + stack.joinToString("\n") { "at $it" }
+            } else {
+                null
+            },
         )
         reconciler.request("roots changed externally")
     }

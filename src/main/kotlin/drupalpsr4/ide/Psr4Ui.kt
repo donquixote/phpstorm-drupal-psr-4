@@ -83,12 +83,24 @@ class Psr4ToolWindowFactory : ToolWindowFactory, DumbAware {
     }
 
     private fun render(project: Project, entries: List<LogEntry>): String {
+        val changeLog = Psr4ChangeLog.getInstance(project)
+        val fileNote = if (changeLog.toFile) {
+            "Call stacks are in ${Psr4ChangeLog.logFile()}\n"
+        } else {
+            "Writing to ${Psr4ChangeLog.logFile()} is off.\n"
+        }
+        val offNote = if (changeLog.toToolWindow) {
+            ""
+        } else {
+            "Recording in this tool window is off (Settings → PHP → Drupal PSR-4 Mappings → Change Log).\n" +
+                fileNote + (if (entries.isEmpty()) "" else "\n")
+        }
         if (entries.isEmpty()) {
-            return "No root changes yet in this session.\n" +
-                "Changes to source/test roots are listed here; call stacks are in ${Psr4ChangeLog.logFile()}\n"
+            return offNote.ifEmpty { "No root changes yet in this session.\nChanges to source/test roots are listed here. $fileNote" }
         }
         val time = DateTimeFormatter.ofPattern("HH:mm:ss")
         return buildString {
+            append(offNote)
             for (e in entries) {
                 append(e.time.format(time)).append("  ")
                 append(
@@ -156,11 +168,22 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
                     .comment("One directory per line, relative to the project directory. Roots on these directories are never changed or removed.")
             }
         }
+        group("Change Log") {
+            row {
+                checkBox("Show changes in the PSR-4 Mappings tool window").bindSelected(s::logToToolWindow)
+                    .comment("A list of this session's changes, with the most specific call stack frames.")
+            }
+            row {
+                checkBox("Write changes to drupal-psr4.log").bindSelected(s::logToFile)
+                    .comment("In the IDE log directory, with complete call stacks. If off, warnings go to the IDE's own log.")
+            }
+        }
     }
 
     override fun apply() {
         super.apply()
         Psr4Settings.getInstance(project).logSettings("settings changed", onlyIfChanged = true)
+        Psr4ChangeLog.getInstance(project).settingsChanged()
         Psr4Reconciler.getInstance(project).runNow("settings changed")
     }
 }

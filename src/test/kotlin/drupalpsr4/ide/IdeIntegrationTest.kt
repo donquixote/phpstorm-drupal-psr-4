@@ -129,6 +129,38 @@ class IdeIntegrationTest : HeavyPlatformTestCase() {
         assertTrue(entry.title, Regex("""\[composer sync: (on|off|not set \(off\))]$""").containsMatchIn(entry.title))
     }
 
+    fun testLoggingSettings() {
+        val state = Psr4Settings.getInstance(project).state
+        val log = Psr4ChangeLog.getInstance(project)
+        val file = Psr4ChangeLog.logFile()
+        fun fileSize() = if (java.nio.file.Files.exists(file)) java.nio.file.Files.size(file) else 0L
+        fun entry(title: String) = LogEntry(java.time.LocalDateTime.now(), EntrySource.INFO, title, emptyList())
+
+        state.logToToolWindow = false
+        state.logToFile = true
+        val sizeBefore = fileSize()
+        log.add(entry("file only"))
+        assertTrue(log.entries().none { it.title == "file only" })
+        assertTrue(fileSize() > sizeBefore)
+
+        state.logToToolWindow = true
+        state.logToFile = false
+        val sizeBetween = fileSize()
+        log.add(entry("tool window only"))
+        assertTrue(log.entries().any { it.title == "tool window only" })
+        assertEquals(sizeBetween, fileSize())
+
+        // With both off, external changes are still detected, but nothing is recorded.
+        state.logToToolWindow = false
+        val count = log.entries().size
+        Psr4RootsMonitor.getInstance(project).takeSnapshot()
+        ModuleRootModificationUtil.updateModel(module) { model ->
+            model.contentEntries.single().addSourceFolder(VfsUtilCore.pathToUrl("$base/app"), true)
+        }
+        assertEquals(count, log.entries().size)
+        assertEquals(sizeBetween, fileSize())
+    }
+
     fun testSettingsAreLoggedWhenChanged() {
         val settings = Psr4Settings.getInstance(project)
         val log = Psr4ChangeLog.getInstance(project)

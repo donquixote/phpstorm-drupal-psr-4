@@ -169,11 +169,15 @@ The plugin's settings and PhpStorm's composer sync option are also recorded
 when the project opens, and again when the settings page is applied with a
 different result.
 
-Output:
+Output, each switched on or off by its own setting (both on by default):
 
 - a *PSR-4 Mappings* tool window listing this session's entries;
 - a rotating file `drupal-psr4.log` in the IDE log directory
-  (*Help → Show Log in Files*), including call stacks.
+  (*Help → Show Log in Files*), including call stacks. When it is off,
+  warnings go to the IDE's own log instead.
+
+Turning both off does not change how the plugin detects and reverts changes;
+only the recording is skipped.
 
 ## Settings
 

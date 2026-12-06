@@ -52,12 +52,34 @@ class Psr4ChangeLog(private val project: Project) {
         dispatcher.multicaster.changed()
     }
 
+    private val settings get() = Psr4Settings.getInstance(project).state
+
+    /** Whether entries are kept for the tool window (setting *logToToolWindow*). */
+    val toToolWindow: Boolean get() = settings.logToToolWindow
+
+    /** Whether entries are written to [logFile] (setting *logToFile*). */
+    val toFile: Boolean get() = settings.logToFile
+
+    /** Whether entries are recorded anywhere; callers can skip preparing an entry otherwise. */
+    val isRecording: Boolean get() = toToolWindow || toFile
+
+    /** Records [entry] where the settings allow. [fullStack] is only used for the log file. */
     fun add(entry: LogEntry, fullStack: String? = null) {
-        entries += entry
-        while (entries.size > MAX_ENTRIES) entries.removeAt(0)
-        writeToFile(entry, fullStack)
-        dispatcher.multicaster.changed()
+        if (toFile) {
+            writeToFile(entry, fullStack)
+        } else if (entry.source == EntrySource.WARNING) {
+            // Warnings must not get lost when the plugin's own log file is off.
+            LOG.warn("[${project.name}] ${entry.title}")
+        }
+        if (toToolWindow) {
+            entries += entry
+            while (entries.size > MAX_ENTRIES) entries.removeAt(0)
+            dispatcher.multicaster.changed()
+        }
     }
+
+    /** Lets the tool window show whether it is recording, after the settings changed. */
+    fun settingsChanged() = dispatcher.multicaster.changed()
 
     /**
      * Marks recent external entries as reverted when the plugin removed a root they added,
