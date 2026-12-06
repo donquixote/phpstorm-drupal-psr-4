@@ -103,8 +103,8 @@ class Psr4Settings(private val project: Project) : PersistentStateComponent<Psr4
                 "composer.json ${onOff(s.composer)} (autoload-dev as test ${onOff(s.composerAutoloadDevAsTest)}, " +
                 "PSR-0 ${onOff(s.composerPsr0)}, root namespace ${onOff(s.composerEmptyPrefix)})",
             "Cleanup: git-ignored ${onOff(s.cleanupIgnored)}; missing directories ${onOff(s.cleanupMissing)}; " +
-                "'tests' roots mapped to the root namespace: ${s.cleanupTests.label}",
-            "Protected roots: " +
+                "'tests' directories mapped to the root namespace: ${s.cleanupTests.label}",
+            "Protected mappings: " +
                 s.protectedPaths.map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("none") }.joinToString(", "),
             "Change log: tool window ${onOff(s.logToToolWindow)}; log file ${onOff(s.logToFile)}",
         )

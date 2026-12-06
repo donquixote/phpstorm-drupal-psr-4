@@ -137,7 +137,9 @@ kind, is corrected.
 
 **Protected paths**: roots listed here (relative to the project directory) are
 never changed or removed. The project model does not record who created a
-root, so this is how hand-made mappings are kept.
+root, so this is how hand-made mappings are kept. Each entry matches exactly
+one directory. Subdirectories are not included, and wildcards are not
+supported.
 
 ## Triggers
 

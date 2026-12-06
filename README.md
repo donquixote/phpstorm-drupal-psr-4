@@ -22,7 +22,7 @@ else changes them. See [SPEC.md](SPEC.md) for the full rules.
 - *Settings → PHP → Drupal PSR-4 Mappings* switches automatic reapplying and
   its delay (default 1500 ms), providers, cleanup rules and the two outputs of
   the change log (tool window and log file), and holds the list of protected
-  roots. Settings are stored in
+  mappings. Settings are stored in
   `.idea/drupalPsr4.xml`.
 - The *PSR-4 Mappings* tool window lists the changes of this session:
   - `PLUGIN`: changes the plugin made, with the rule behind each one.
