@@ -1,4 +1,4 @@
-package drupalpsr4.core
+package io.github.donquixote.drupalpsr4.core
 
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject

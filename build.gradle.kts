@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 
-group = "drupalpsr4"
+group = "io.github.donquixote"
 version = "0.1.0"
 
 kotlin {

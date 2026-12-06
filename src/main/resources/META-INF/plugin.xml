@@ -25,29 +25,29 @@
     <depends>Git4Idea</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <postStartupActivity implementation="drupalpsr4.ide.Psr4StartupActivity"/>
+        <postStartupActivity implementation="io.github.donquixote.drupalpsr4.ide.Psr4StartupActivity"/>
         <projectConfigurable parentId="reference.webide.settings.project.settings.php"
-                             instance="drupalpsr4.ide.Psr4Configurable"
+                             instance="io.github.donquixote.drupalpsr4.ide.Psr4Configurable"
                              id="drupalpsr4.settings"
                              displayName="Drupal PSR-4 Mappings"/>
         <toolWindow id="PSR-4 Mappings" anchor="bottom" secondary="true"
                     icon="AllIcons.Nodes.Package"
-                    factoryClass="drupalpsr4.ide.Psr4ToolWindowFactory"/>
+                    factoryClass="io.github.donquixote.drupalpsr4.ide.Psr4ToolWindowFactory"/>
     </extensions>
 
     <projectListeners>
-        <listener class="drupalpsr4.ide.Psr4RootsListener"
+        <listener class="io.github.donquixote.drupalpsr4.ide.Psr4RootsListener"
                   topic="com.intellij.openapi.roots.ModuleRootListener"/>
-        <listener class="drupalpsr4.ide.Psr4GitListener"
+        <listener class="io.github.donquixote.drupalpsr4.ide.Psr4GitListener"
                   topic="git4idea.repo.GitRepositoryChangeListener"/>
-        <listener class="drupalpsr4.ide.Psr4VcsMappingListener"
+        <listener class="io.github.donquixote.drupalpsr4.ide.Psr4VcsMappingListener"
                   topic="com.intellij.dvcs.repo.VcsRepositoryMappingListener"/>
-        <listener class="drupalpsr4.ide.Psr4FileListener"
+        <listener class="io.github.donquixote.drupalpsr4.ide.Psr4FileListener"
                   topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
     </projectListeners>
 
     <actions>
-        <action id="drupalpsr4.Reapply" class="drupalpsr4.ide.ReapplyMappingsAction"
+        <action id="drupalpsr4.Reapply" class="io.github.donquixote.drupalpsr4.ide.ReapplyMappingsAction"
                 text="Reapply PSR-4 Mappings"
                 description="Recompute namespace roots from the rules and apply the differences"
                 icon="AllIcons.Actions.Refresh">

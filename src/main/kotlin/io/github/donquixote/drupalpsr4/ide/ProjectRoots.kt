@@ -1,4 +1,4 @@
-package drupalpsr4.ide
+package io.github.donquixote.drupalpsr4.ide
 
 import com.intellij.openapi.module.Module
 import com.intellij.openapi.module.ModuleManager
@@ -8,13 +8,13 @@ import com.intellij.openapi.roots.ModifiableRootModel
 import com.intellij.openapi.roots.ModuleRootManager
 import com.intellij.openapi.roots.SourceFolder
 import com.intellij.openapi.vfs.VfsUtilCore
-import drupalpsr4.core.ActualRoot
-import drupalpsr4.core.Change
-import drupalpsr4.core.RootKind
-import drupalpsr4.core.RootSpec
-import drupalpsr4.core.isAncestorOrSelf
-import drupalpsr4.core.normalizePath
-import drupalpsr4.core.normalizePrefix
+import io.github.donquixote.drupalpsr4.core.ActualRoot
+import io.github.donquixote.drupalpsr4.core.Change
+import io.github.donquixote.drupalpsr4.core.RootKind
+import io.github.donquixote.drupalpsr4.core.RootSpec
+import io.github.donquixote.drupalpsr4.core.isAncestorOrSelf
+import io.github.donquixote.drupalpsr4.core.normalizePath
+import io.github.donquixote.drupalpsr4.core.normalizePrefix
 import org.jetbrains.jps.model.java.JavaSourceRootType
 
 /** Reads and modifies source/test roots in the project model. */

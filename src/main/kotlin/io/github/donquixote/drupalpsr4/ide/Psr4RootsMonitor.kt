@@ -1,8 +1,8 @@
-package drupalpsr4.ide
+package io.github.donquixote.drupalpsr4.ide
 
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project
-import drupalpsr4.core.RootSpec
+import io.github.donquixote.drupalpsr4.core.RootSpec
 import java.time.LocalDateTime
 
 /**
@@ -60,7 +60,7 @@ class Psr4RootsMonitor(private val project: Project) {
         /** Frames from these packages are plumbing, not the code that decided to change roots. */
         private val PLUMBING = listOf(
             "java.", "javax.", "jdk.", "sun.", "kotlin.", "kotlinx.",
-            "drupalpsr4.ide.Psr4RootsMonitor", "drupalpsr4.ide.Psr4RootsListener", "com.intellij.platform.locking.",
+            "io.github.donquixote.drupalpsr4.ide.Psr4RootsMonitor", "io.github.donquixote.drupalpsr4.ide.Psr4RootsListener", "com.intellij.platform.locking.",
             "com.intellij.util.", "com.intellij.openapi.application.", "com.intellij.openapi.progress.",
             "com.intellij.openapi.roots.", "com.intellij.openapi.module.", "com.intellij.workspaceModel.",
             "com.intellij.platform.workspace.", "com.intellij.platform.backend.workspace.",

@@ -1,4 +1,4 @@
-package drupalpsr4.core
+package io.github.donquixote.drupalpsr4.core
 
 /** Whether a root is a source root or a test source root. */
 enum class RootKind { SOURCE, TEST }

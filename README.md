@@ -78,11 +78,11 @@ Install the zip via *Settings → Plugins → ⚙ → Install Plugin from Disk�
 
 ## Code layout
 
-- `drupalpsr4.core`: the rules, without IDE dependencies.
+- `io.github.donquixote.drupalpsr4.core`: the rules, without IDE dependencies.
   - `TrackedTree`: files git would track, per registered repository.
   - `Providers`: Drupal extensions, Drupal core, composer.json.
   - `Planner`: compares desired and actual roots, produces changes.
-- `drupalpsr4.ide`: PhpStorm integration.
+- `io.github.donquixote.drupalpsr4.ide`: PhpStorm integration.
   - `Psr4Reconciler`: batches triggers, runs git, plans and applies.
   - `Psr4RootsMonitor`: snapshots roots and logs external changes.
   - `ProjectRoots`: reads and writes source folders in the project model.

@@ -1,4 +1,4 @@
-package drupalpsr4.ide
+package io.github.donquixote.drupalpsr4.ide
 
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.roots.ModuleRootModificationUtil
@@ -6,16 +6,16 @@ import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.testFramework.HeavyPlatformTestCase
 import com.intellij.testFramework.PsiTestUtil
-import drupalpsr4.core.Change
-import drupalpsr4.core.DesiredRoot
-import drupalpsr4.core.FileSystemAccess
-import drupalpsr4.core.IgnoreProbe
-import drupalpsr4.core.Planner
-import drupalpsr4.core.ProviderContext
-import drupalpsr4.core.RootKind
-import drupalpsr4.core.RootSpec
-import drupalpsr4.core.RulesSettings
-import drupalpsr4.core.normalizePath
+import io.github.donquixote.drupalpsr4.core.Change
+import io.github.donquixote.drupalpsr4.core.DesiredRoot
+import io.github.donquixote.drupalpsr4.core.FileSystemAccess
+import io.github.donquixote.drupalpsr4.core.IgnoreProbe
+import io.github.donquixote.drupalpsr4.core.Planner
+import io.github.donquixote.drupalpsr4.core.ProviderContext
+import io.github.donquixote.drupalpsr4.core.RootKind
+import io.github.donquixote.drupalpsr4.core.RootSpec
+import io.github.donquixote.drupalpsr4.core.RulesSettings
+import io.github.donquixote.drupalpsr4.core.normalizePath
 import java.io.File
 
 class IdeIntegrationTest : HeavyPlatformTestCase() {

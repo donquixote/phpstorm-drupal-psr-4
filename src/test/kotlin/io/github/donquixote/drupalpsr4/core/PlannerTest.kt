@@ -1,4 +1,4 @@
-package drupalpsr4.core
+package io.github.donquixote.drupalpsr4.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

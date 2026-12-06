@@ -1,4 +1,4 @@
-package drupalpsr4.core
+package io.github.donquixote.drupalpsr4.core
 
 /**
  * The files git would track in one repository: tracked files plus untracked files that are not ignored.

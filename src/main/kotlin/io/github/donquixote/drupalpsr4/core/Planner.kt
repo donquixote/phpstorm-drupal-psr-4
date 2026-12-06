@@ -1,4 +1,4 @@
-package drupalpsr4.core
+package io.github.donquixote.drupalpsr4.core
 
 sealed interface Change {
     data class Add(val root: DesiredRoot) : Change

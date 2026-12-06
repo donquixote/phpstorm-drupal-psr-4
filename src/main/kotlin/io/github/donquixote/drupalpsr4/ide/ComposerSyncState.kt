@@ -1,4 +1,4 @@
-package drupalpsr4.ide
+package io.github.donquixote.drupalpsr4.ide
 
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project

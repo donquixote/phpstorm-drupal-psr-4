@@ -1,4 +1,4 @@
-package drupalpsr4.ide
+package io.github.donquixote.drupalpsr4.ide
 
 import com.intellij.dvcs.repo.VcsRepositoryMappingListener
 import com.intellij.openapi.application.readAction
@@ -10,8 +10,8 @@ import com.intellij.openapi.vfs.newvfs.BulkFileListener
 import com.intellij.openapi.vfs.newvfs.events.VFileContentChangeEvent
 import com.intellij.openapi.vfs.newvfs.events.VFileEvent
 import com.intellij.openapi.vfs.newvfs.events.VFilePropertyChangeEvent
-import drupalpsr4.core.isAncestorOrSelf
-import drupalpsr4.core.normalizePath
+import io.github.donquixote.drupalpsr4.core.isAncestorOrSelf
+import io.github.donquixote.drupalpsr4.core.normalizePath
 import git4idea.repo.GitRepository
 import git4idea.repo.GitRepositoryChangeListener
 import git4idea.repo.GitRepositoryManager

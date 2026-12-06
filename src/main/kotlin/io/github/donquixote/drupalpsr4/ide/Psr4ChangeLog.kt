@@ -1,11 +1,11 @@
-package drupalpsr4.ide
+package io.github.donquixote.drupalpsr4.ide
 
 import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
 import com.intellij.util.EventDispatcher
-import drupalpsr4.core.RootSpec
+import io.github.donquixote.drupalpsr4.core.RootSpec
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption

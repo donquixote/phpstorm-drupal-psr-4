@@ -1,13 +1,13 @@
-package drupalpsr4.ide
+package io.github.donquixote.drupalpsr4.ide
 
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.project.Project
-import drupalpsr4.core.RulesSettings
-import drupalpsr4.core.TestsCleanup
-import drupalpsr4.core.joinPath
+import io.github.donquixote.drupalpsr4.core.RulesSettings
+import io.github.donquixote.drupalpsr4.core.TestsCleanup
+import io.github.donquixote.drupalpsr4.core.joinPath
 import java.time.LocalDateTime
 
 /** Per-project settings, stored in `.idea/drupalPsr4.xml`. */

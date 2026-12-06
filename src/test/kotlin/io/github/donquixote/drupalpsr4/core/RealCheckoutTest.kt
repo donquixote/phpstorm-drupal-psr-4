@@ -1,4 +1,4 @@
-package drupalpsr4.core
+package io.github.donquixote.drupalpsr4.core
 
 import org.junit.Assume.assumeTrue
 import org.junit.Test

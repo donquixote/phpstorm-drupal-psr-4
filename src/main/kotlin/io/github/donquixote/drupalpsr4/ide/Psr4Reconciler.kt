@@ -1,4 +1,4 @@
-package drupalpsr4.ide
+package io.github.donquixote.drupalpsr4.ide
 
 import com.intellij.openapi.application.edtWriteAction
 import com.intellij.openapi.application.readAction
@@ -6,11 +6,11 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.ProjectLevelVcsManager
-import drupalpsr4.core.Change
-import drupalpsr4.core.FileSystemAccess
-import drupalpsr4.core.IgnoreProbe
-import drupalpsr4.core.Planner
-import drupalpsr4.core.ProviderContext
+import io.github.donquixote.drupalpsr4.core.Change
+import io.github.donquixote.drupalpsr4.core.FileSystemAccess
+import io.github.donquixote.drupalpsr4.core.IgnoreProbe
+import io.github.donquixote.drupalpsr4.core.Planner
+import io.github.donquixote.drupalpsr4.core.ProviderContext
 import git4idea.repo.GitRepositoryManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

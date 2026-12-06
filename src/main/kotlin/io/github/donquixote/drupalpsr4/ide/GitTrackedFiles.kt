@@ -1,11 +1,11 @@
-package drupalpsr4.ide
+package io.github.donquixote.drupalpsr4.ide
 
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
-import drupalpsr4.core.TrackedRepo
-import drupalpsr4.core.TrackedTree
+import io.github.donquixote.drupalpsr4.core.TrackedRepo
+import io.github.donquixote.drupalpsr4.core.TrackedTree
 import git4idea.commands.Git
 import git4idea.commands.GitCommand
 import git4idea.commands.GitLineHandler

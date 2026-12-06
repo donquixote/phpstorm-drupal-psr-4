@@ -1,4 +1,4 @@
-package drupalpsr4.ide
+package io.github.donquixote.drupalpsr4.ide
 
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.actionSystem.ActionManager
@@ -30,7 +30,7 @@ import com.intellij.ui.dsl.builder.selected
 import com.intellij.ui.dsl.builder.toNullableProperty
 import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 import com.intellij.util.ui.JBFont
-import drupalpsr4.core.TestsCleanup
+import io.github.donquixote.drupalpsr4.core.TestsCleanup
 import java.time.format.DateTimeFormatter
 
 class ReapplyMappingsAction : AnAction(), DumbAware {
