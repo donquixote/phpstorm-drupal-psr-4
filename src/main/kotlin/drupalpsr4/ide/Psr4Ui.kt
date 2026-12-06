@@ -15,7 +15,6 @@ import com.intellij.openapi.ui.SimpleToolWindowPanel
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
-import com.intellij.ui.SimpleListCellRenderer
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
 import com.intellij.ui.content.ContentFactory
@@ -27,6 +26,7 @@ import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.dsl.builder.rows
 import com.intellij.ui.dsl.builder.selected
 import com.intellij.ui.dsl.builder.toNullableProperty
+import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 import com.intellij.util.ui.JBFont
 import drupalpsr4.core.TestsCleanup
 import java.time.format.DateTimeFormatter
@@ -140,7 +140,7 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
             row { checkBox("Remove roots in git-ignored directories").bindSelected(s::cleanupIgnored) }
             row { checkBox("Remove roots for directories that no longer exist").bindSelected(s::cleanupMissing) }
             row("Remove 'tests' roots mapped to the root namespace:") {
-                comboBox(TestsCleanup.entries, SimpleListCellRenderer.create("") { it.label })
+                comboBox(TestsCleanup.entries, textListCellRenderer { it?.label })
                     .bindItem(s::cleanupTests.toNullableProperty())
             }
         }
