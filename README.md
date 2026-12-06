@@ -1,63 +1,71 @@
 # Drupal PSR-4 Mappings (PhpStorm plugin)
 
 Keeps PhpStorm's namespace roots (source and test roots with a package prefix)
-in line with a set of rules, and restores them whenever PhpStorm or anything
-else changes them. See [SPEC.md](SPEC.md) for the full rules.
+in line with a set of rules,
+and restores them whenever PhpStorm or anything else changes them.
+See [SPEC.md](SPEC.md) for the full rules.
 
-- Drupal extensions: `src/` → `Drupal\<name>\`, `tests/src/` →
-  `Drupal\Tests\<name>\` (test root).
-- Drupal core: `lib/Drupal/<X>/` → `Drupal\<X>\`, `tests/Drupal/<X>/` →
-  `Drupal\<X>\` (test root), optionally core recipe tests.
-- `composer.json` autoload entries of files tracked by git (never
-  `vendor/composer/autoload*`).
+- Drupal extensions:
+  `src/` → `Drupal\<name>\`,
+  `tests/src/` → `Drupal\Tests\<name>\` (test root).
+- Drupal core:
+  `lib/Drupal/<X>/` → `Drupal\<X>\`,
+  `tests/Drupal/<X>/` → `Drupal\<X>\` (test root),
+  optionally core recipe tests.
+- `composer.json` autoload entries of files tracked by git
+  (never `vendor/composer/autoload*`).
 - Only code that git would track is mapped.
-- Optional cleanup: roots in git-ignored code, `tests` directories mapped to
-  the root namespace, roots for directories that no longer exist.
-- Every change to the roots is logged, with the call stack of whatever made
-  it.
+- Optional cleanup:
+  roots in git-ignored code,
+  `tests` directories mapped to the root namespace,
+  roots for directories that no longer exist.
+- Every change to the roots is logged,
+  with the call stack of whatever made it.
 
 ## Using it
 
 - *Tools → Reapply PSR-4 Mappings* runs the rules immediately.
-- *Settings → PHP → Drupal PSR-4 Mappings* switches automatic reapplying and
-  its delay (default 1500 ms), providers, cleanup rules and the two outputs of
-  the change log (tool window and log file), and holds the list of protected
-  mappings. Settings are stored in
-  `.idea/drupalPsr4.xml`.
+- *Settings → PHP → Drupal PSR-4 Mappings* switches automatic reapplying and its delay (default 1500 ms),
+  providers, cleanup rules
+  and the two outputs of the change log (tool window and log file),
+  and holds the list of protected mappings.
+  Settings are stored in `.idea/drupalPsr4.xml`.
 - The *PSR-4 Mappings* tool window lists the changes of this session:
   - `PLUGIN`: changes the plugin made, with the rule behind each one.
-  - `EXTERNAL`: changes made by something else, with the most specific call
-    stack frames, how many of them the plugin reverted, and whether PhpStorm's
-    composer sync option was on at the time.
-  - `INFO`: the plugin's settings and the composer sync option, when the
-    project opens and when you change the settings.
-- The full log with complete call stacks is `drupal-psr4.log` in the IDE log
-  directory (*Help → Show Log in Files*, or the tool window's *Open Log File*
-  button).
+  - `EXTERNAL`: changes made by something else,
+    with the most specific call stack frames,
+    how many of them the plugin reverted,
+    and whether PhpStorm's composer sync option was on at the time.
+  - `INFO`: the plugin's settings and the composer sync option,
+    when the project opens and when you change the settings.
+- The full log with complete call stacks is `drupal-psr4.log` in the IDE log directory
+  (*Help → Show Log in Files*, or the tool window's *Open Log File* button).
 
-If the plugin keeps reverting the same change (8 times within a minute), it
-pauses automatic runs for 10 minutes and logs a warning.
+If the plugin keeps reverting the same change (8 times within a minute),
+it pauses automatic runs for 10 minutes and logs a warning.
 
 ### Known automatic root changes
 
-- `com.jetbrains.php.roots.PhpDetectPsrRootsOnProjectOpen` runs namespace
-  root detection in the background on every project open (PhpStorm 2026.1).
+- `com.jetbrains.php.roots.PhpDetectPsrRootsOnProjectOpen`
+  runs namespace root detection in the background on every project open
+  (PhpStorm 2026.1).
 - *Settings → PHP → Composer → Synchronize IDE settings with composer.json*
   turns `autoload` entries of `composer.json` into roots
   (`PhpPsrComposerConfig`).
-- PHPUnit's composer sync marks the `tests` directories from the PHPUnit
-  configuration as test roots mapped to the root namespace, on project open
-  and when the main `composer.json` changes, if it requires `phpunit/phpunit`.
-  It does this even when the composer sync option above is off, and also for
-  directories that don't exist (`PhpUnitComposerConfig` →
-  `PhpUnitDirectoriesManager.updateDirectories`; seen in PhpStorm 2026.3).
-  The cleanup rules for `tests` directories and missing directories remove
-  these roots.
+- PHPUnit's composer sync marks the `tests` directories from the PHPUnit configuration
+  as test roots mapped to the root namespace,
+  on project open and when the main `composer.json` changes,
+  if it requires `phpunit/phpunit`.
+  It does this even when the composer sync option above is off,
+  and also for directories that don't exist
+  (`PhpUnitComposerConfig` → `PhpUnitDirectoriesManager.updateDirectories`;
+  seen in PhpStorm 2026.3).
+  The cleanup rules for `tests` directories and missing directories remove these roots.
 
 ## Building
 
-Requires JDK 21 (Gradle downloads everything else). Built against PhpStorm
-2026.1.4, compatible with 2025.3 and later.
+Requires JDK 21 (Gradle downloads everything else).
+Built against PhpStorm 2026.1.4, compatible with 2025.3 and later.
 
 ```sh
 ./gradlew test          # unit tests and tests inside a PhpStorm instance
