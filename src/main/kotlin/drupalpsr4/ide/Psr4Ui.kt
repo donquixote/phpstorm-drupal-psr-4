@@ -160,6 +160,7 @@ class Psr4Configurable(private val project: Project) : BoundConfigurable("Drupal
 
     override fun apply() {
         super.apply()
+        Psr4Settings.getInstance(project).logSettings("settings changed", onlyIfChanged = true)
         Psr4Reconciler.getInstance(project).runNow("settings changed")
     }
 }

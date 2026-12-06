@@ -128,4 +128,26 @@ class IdeIntegrationTest : HeavyPlatformTestCase() {
         // The PHP plugin's internal class must still be found by name.
         assertTrue(entry.title, Regex("""\[composer sync: (on|off|not set \(off\))]$""").containsMatchIn(entry.title))
     }
+
+    fun testSettingsAreLoggedWhenChanged() {
+        val settings = Psr4Settings.getInstance(project)
+        val log = Psr4ChangeLog.getInstance(project)
+        fun infoEntries() = log.entries().filter { it.source == EntrySource.INFO }
+
+        // The startup activity may already have logged the settings; count from here.
+        val before = infoEntries().size
+        settings.logSettings("project opened")
+        val first = infoEntries().last()
+        assertEquals(before + 1, infoEntries().size)
+        assertEquals("Settings (project opened)", first.title)
+        assertTrue(first.lines.joinToString("\n"), first.lines.any { it.startsWith("PhpStorm composer sync: ") })
+
+        settings.logSettings("settings changed", onlyIfChanged = true)
+        assertEquals(before + 1, infoEntries().size)
+
+        settings.state.cleanupMissing = false
+        settings.logSettings("settings changed", onlyIfChanged = true)
+        assertEquals(before + 2, infoEntries().size)
+        assertTrue(infoEntries().last().lines.any { "missing directories off" in it })
+    }
 }

@@ -8,6 +8,7 @@ import com.intellij.openapi.project.Project
 import drupalpsr4.core.RulesSettings
 import drupalpsr4.core.TestsCleanup
 import drupalpsr4.core.joinPath
+import java.time.LocalDateTime
 
 /** Per-project settings, stored in `.idea/drupalPsr4.xml`. */
 @Service(Service.Level.PROJECT)
@@ -62,7 +63,37 @@ class Psr4Settings(private val project: Project) : PersistentStateComponent<Psr4
         )
     }
 
+    /** The lines of the last settings entry written to the change log. */
+    @Volatile
+    private var lastLogged: List<String>? = null
+
+    /**
+     * Writes the settings, and PhpStorm's composer sync option, to the change log, so that later entries can be
+     * read in context. With [onlyIfChanged], nothing is written if they match the last entry.
+     */
+    fun logSettings(reason: String, onlyIfChanged: Boolean = false) {
+        val lines = describe(state) + "PhpStorm composer sync: ${ComposerSyncState.describe(project)}"
+        if (onlyIfChanged && lines == lastLogged) return
+        lastLogged = lines
+        Psr4ChangeLog.getInstance(project).add(LogEntry(LocalDateTime.now(), EntrySource.INFO, "Settings ($reason)", lines))
+    }
+
     companion object {
         fun getInstance(project: Project): Psr4Settings = project.getService(Psr4Settings::class.java)
+
+        private fun onOff(b: Boolean) = if (b) "on" else "off"
+
+        /** The plugin's settings as log lines. */
+        fun describe(s: State): List<String> = listOf(
+            "Reapply automatically: ${onOff(s.autoApply)}",
+            "Providers: Drupal extensions ${onOff(s.drupalExtensions)}; " +
+                "Drupal core ${onOff(s.drupalCore)} (recipe tests ${onOff(s.drupalCoreRecipes)}); " +
+                "composer.json ${onOff(s.composer)} (autoload-dev as test ${onOff(s.composerAutoloadDevAsTest)}, " +
+                "PSR-0 ${onOff(s.composerPsr0)}, root namespace ${onOff(s.composerEmptyPrefix)})",
+            "Cleanup: git-ignored ${onOff(s.cleanupIgnored)}; missing directories ${onOff(s.cleanupMissing)}; " +
+                "'tests' roots mapped to the root namespace: ${s.cleanupTests.label}",
+            "Protected roots: " +
+                s.protectedPaths.map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("none") }.joinToString(", "),
+        )
     }
 }

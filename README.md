@@ -27,6 +27,8 @@ else changes them. See [SPEC.md](SPEC.md) for the full rules.
   - `EXTERNAL`: changes made by something else, with the most specific call
     stack frames, how many of them the plugin reverted, and whether PhpStorm's
     composer sync option was on at the time.
+  - `INFO`: the plugin's settings and the composer sync option, when the
+    project opens and when you change the settings.
 - The full log with complete call stacks is `drupal-psr4.log` in the IDE log
   directory (*Help → Show Log in Files*, or the tool window's *Open Log File*
   button).

@@ -19,6 +19,7 @@ import git4idea.repo.GitRepositoryManager
 class Psr4StartupActivity : ProjectActivity {
     override suspend fun execute(project: Project) {
         readAction { Psr4RootsMonitor.getInstance(project).takeSnapshot() }
+        Psr4Settings.getInstance(project).logSettings("project opened")
         Psr4Reconciler.getInstance(project).request("project opened")
     }
 }

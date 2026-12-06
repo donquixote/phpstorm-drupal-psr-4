@@ -165,6 +165,10 @@ Every change to source/test roots is recorded with a before/after diff:
   `off`, `not set (off)`, or `unknown` if PhpStorm's internal class cannot be
   found). Changes the plugin then reverts are marked.
 
+The plugin's settings and PhpStorm's composer sync option are also recorded
+when the project opens, and again when the settings page is applied with a
+different result.
+
 Output:
 
 - a *PSR-4 Mappings* tool window listing this session's entries;
