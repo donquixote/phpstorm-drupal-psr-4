@@ -36,11 +36,21 @@ else changes them. See [SPEC.md](SPEC.md) for the full rules.
 If the plugin keeps reverting the same change (8 times within a minute), it
 pauses automatic runs for 10 minutes and logs a warning.
 
-### Known automatic root changes in PhpStorm 2026.1
+### Known automatic root changes
 
 - `com.jetbrains.php.roots.PhpDetectPsrRootsOnProjectOpen` runs namespace
-  root detection in the background on every project open.
-- *Settings → PHP → Composer → Synchronize IDE settings with composer.json*.
+  root detection in the background on every project open (PhpStorm 2026.1).
+- *Settings → PHP → Composer → Synchronize IDE settings with composer.json*
+  turns `autoload` entries of `composer.json` into roots
+  (`PhpPsrComposerConfig`).
+- PHPUnit's composer sync marks the `tests` directories from the PHPUnit
+  configuration as test roots mapped to the root namespace, on project open
+  and when the main `composer.json` changes, if it requires `phpunit/phpunit`.
+  It does this even when the composer sync option above is off, and also for
+  directories that don't exist (`PhpUnitComposerConfig` →
+  `PhpUnitDirectoriesManager.updateDirectories`; seen in PhpStorm 2026.3).
+  The cleanup rules for `tests` directories and missing directories remove
+  these roots.
 
 ## Building
 
