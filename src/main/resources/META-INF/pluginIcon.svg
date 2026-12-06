@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <!-- Drupal PSR-4 Mappings: a folder with namespace separators, a directory mapped to a namespace -->
+  <path d="M3 9.5a2.5 2.5 0 0 1 2.5-2.5h9l3.5 4h16.5a2.5 2.5 0 0 1 2.5 2.5v19a2.5 2.5 0 0 1-2.5 2.5h-29a2.5 2.5 0 0 1-2.5-2.5z" fill="#7B8FE6"/>
+  <g stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round">
+    <line x1="13" y1="16" x2="19" y2="29"/>
+    <line x1="21" y1="16" x2="27" y2="29"/>
+  </g>
+</svg>

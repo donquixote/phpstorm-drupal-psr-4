@@ -16,6 +16,10 @@
     </ul>
     ]]></description>
 
+    <change-notes><![CDATA[
+    <p>0.1.0: first public release.</p>
+    ]]></change-notes>
+
     <depends>com.intellij.modules.platform</depends>
     <depends>com.jetbrains.php</depends>
     <depends>Git4Idea</depends>
