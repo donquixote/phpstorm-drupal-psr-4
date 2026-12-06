@@ -7,7 +7,7 @@ import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.options.BoundConfigurable
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
@@ -62,7 +62,7 @@ class Psr4ToolWindowFactory : ToolWindowFactory, DumbAware {
                 override fun getActionUpdateThread() = ActionUpdateThread.BGT
                 override fun actionPerformed(e: AnActionEvent) {
                     val file = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(Psr4ChangeLog.logFile()) ?: return
-                    FileEditorManager.getInstance(project).openFile(file, true)
+                    OpenFileDescriptor(project, file).navigate(true)
                 }
             },
             object : AnAction("Clear", "Clear this session's entries", AllIcons.Actions.GC), DumbAware {
