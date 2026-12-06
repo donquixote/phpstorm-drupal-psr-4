@@ -28,6 +28,13 @@ This file only holds what is not written down elsewhere. Read these first:
 
 ## Writing style
 
+- **Full sentences, like a teacher or a newscaster.** Write descriptions in
+  the settings page, the tool window and the documentation as complete
+  sentences with a subject, even when the subject feels redundant ("The
+  plugin maps …", "This rule removes …"). Avoid note-style fragments such as
+  "After git operations, file changes, …". Labels of checkboxes, fields and
+  sections stay short, like names; their details go into the description
+  below them.
 - **Colons.** After a colon that introduces a list or an explanation that is
   not a full sentence, continue in lowercase. If the part after the colon
   would be a full sentence, write two sentences instead of joining them with
