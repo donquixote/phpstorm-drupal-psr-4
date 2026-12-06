@@ -159,7 +159,8 @@ Every change to source/test roots is recorded with a before/after diff:
 
 - changes by the plugin itself;
 - changes by anything else, with the call stack at the time of the change,
-  to help find the trigger. Changes the plugin then reverts are marked.
+  to help find the trigger. Frames of other roots listeners handling the same
+  event are not reported as the trigger. Changes the plugin then reverts are marked.
 
 Output:
 
